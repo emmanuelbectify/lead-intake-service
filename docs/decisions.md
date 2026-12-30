@@ -45,7 +45,7 @@ Short records of the main decisions in this project: the context, what was chose
 
 When Claude is enabled, a `FallbackExtractor` wraps it with the rule-based extractor: if the API times out, is down or returns invalid output, the lead is still created from the rules and the fallback is logged.
 
-**Consequences.** Development and CI run with no API key and no cost. An LLM outage lowers extraction quality for a while instead of losing leads. Bad model output fails validation and is retried instead of being stored. The transcript is passed as data, which limits prompt injection from what a caller says.
+**Consequences.** Development and CI run with no API key and no cost. An LLM outage lowers extraction quality for a while instead of losing leads. Bad model output fails Zod validation, so it is never stored: the lead comes from the rules instead, and the fallback is logged. The transcript is passed as data, which limits prompt injection from what a caller says.
 
 ## 6. Transparent rules for scoring
 

@@ -38,7 +38,7 @@ export interface AnthropicExtractorOptions {
 
 /**
  * Uses Claude with forced tool use so the response is structured JSON, then validates it
- * with Zod before trusting it. Invalid output throws, so the job is retried or flagged.
+ * with Zod before trusting it. Invalid output throws; in production FallbackExtractor then uses the rules.
  */
 export class AnthropicExtractor implements LeadExtractor {
   private readonly fetchImpl: typeof fetch;
