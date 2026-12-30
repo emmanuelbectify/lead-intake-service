@@ -84,12 +84,10 @@ docs/decisions.md               Architecture decisions and trade-offs
 
 ## Run it
 
-**Requirements:** Node.js 22.9+ (`npm run dev`, `seed`, `simulate`, `receiver` and `db:migrate` read `.env` with `--env-file-if-exists`). Docker is optional.
+**Requirements:** Node.js 22.9+ (the repo has an `.nvmrc`, so `nvm use` picks the right version). No Docker, no database: by default leads are kept in memory.
 
 ```bash
-npm install && npm --prefix web install
-cp .env.example .env
-npm run build:web     # build the dashboard once
+npm run setup         # installs dependencies, creates .env, builds the dashboard
 npm run dev           # API + dashboard on http://localhost:3000
 ```
 
@@ -105,7 +103,7 @@ Open http://localhost:3000 and sign in with `dev-key-acme` (a law firm) or `dev-
 
 **See the outgoing webhooks:** set `TENANT_WEBHOOK_URLS=acme-law=http://localhost:4000/hooks` and `OUTBOUND_WEBHOOK_SECRET` in `.env`, run `npm run receiver` in another terminal, then `npm run seed`. The receiver verifies each signature and prints every hot lead it receives.
 
-**With PostgreSQL and Docker:**
+**Optional, with PostgreSQL in Docker** (closest to production; not needed to try the app):
 
 ```bash
 docker compose up --build
@@ -198,7 +196,7 @@ Sent to the tenant's URL when a new lead scores **hot**, once per lead, signed w
 ## Tests
 
 ```bash
-npm test           # backend: 77 tests (unit, API, real-Postgres integration)
+npm test           # backend: 79 tests (unit, API, real-Postgres integration)
 npm run test:web   # dashboard: 8 tests
 npm run check      # lint + type check + all tests (same as CI)
 ```
