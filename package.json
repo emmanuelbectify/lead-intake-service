@@ -17,12 +17,12 @@
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm test && npm run test:web",
     "db:migrate": "tsx scripts/migrate.ts",
-    "simulate": "tsx scripts/simulate-call.ts",
-    "receiver": "tsx scripts/webhook-receiver.ts",
+    "simulate": "tsx --env-file-if-exists=.env scripts/simulate-call.ts",
+    "receiver": "tsx --env-file-if-exists=.env scripts/webhook-receiver.ts",
     "build:web": "npm --prefix web run build",
     "dev:web": "npm --prefix web run dev",
     "test:web": "npm --prefix web test",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx --env-file-if-exists=.env scripts/seed.ts"
   },
   "license": "MIT",
   "dependencies": {
