@@ -66,13 +66,14 @@ app = buildApp({
 });
 
 // Graceful shutdown: stop taking requests, finish in-flight jobs, close the database pool.
-const shutdown = async (signal: string) => {
+// A crash still shuts down cleanly but exits with 1, so Docker or another supervisor sees the failure.
+const shutdown = async (signal: string, exitCode = 0) => {
   app.log.info({ signal }, 'Shutting down');
   await app.close();
   await queue.drain();
   if (notifier instanceof WebhookNotifier) await notifier.drain();
   await pool?.end();
-  process.exit(0);
+  process.exit(exitCode);
 };
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 process.on('SIGINT', () => void shutdown('SIGINT'));
@@ -81,7 +82,7 @@ process.on('SIGINT', () => void shutdown('SIGINT'));
 process.on('unhandledRejection', (reason) => app.log.error({ err: reason }, 'Unhandled promise rejection'));
 process.on('uncaughtException', (error) => {
   app.log.fatal({ err: error }, 'Uncaught exception, shutting down');
-  void shutdown('uncaughtException');
+  void shutdown('uncaughtException', 1);
 });
 
 await app.listen({ port: config.PORT, host: '0.0.0.0' });
