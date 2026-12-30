@@ -6,7 +6,7 @@ import type { TenantAuthenticator } from './auth/tenantAuth.js';
 import { callEndedEventSchema, LEAD_STATUSES, LEAD_TIERS, leadUpdateSchema, type CallEndedEvent } from './domain.js';
 import { applyLeadUpdate } from './leads/applyUpdate.js';
 import type { JobQueue } from './queue/jobQueue.js';
-import type { LeadRepository } from './repository/leadRepository.js';
+import { decodeCursor, type LeadRepository } from './repository/leadRepository.js';
 import { verifySignature } from './webhooks/signature.js';
 
 declare module 'fastify' {
@@ -30,7 +30,8 @@ export interface AppDeps {
 
 const listQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(25),
-  cursor: z.string().optional(),
+  // A cursor must be one we issued; anything else is a client error, not a silent first page.
+  cursor: z.string().refine((value) => decodeCursor(value) !== null, 'Invalid cursor').optional(),
   tier: z.enum(LEAD_TIERS).optional(),
   status: z.enum(LEAD_STATUSES).optional(),
 });

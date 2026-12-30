@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { Lead, LeadStatus, LeadTier } from '../domain.js';
 import type { LeadChanges } from '../leads/applyUpdate.js';
 
@@ -45,9 +46,10 @@ export function encodeCursor(lead: Pick<Lead, 'createdAt' | 'id'>): string {
   return Buffer.from(`${lead.createdAt}|${lead.id}`).toString('base64url');
 }
 
+/** Returns null for anything that isn't a cursor we issued: a valid timestamp and a UUID. */
 export function decodeCursor(cursor: string): { createdAt: string; id: string } | null {
   const [createdAt, id] = Buffer.from(cursor, 'base64url').toString('utf8').split('|');
-  if (!createdAt || !id || Number.isNaN(Date.parse(createdAt))) return null;
+  if (!createdAt || !id || Number.isNaN(Date.parse(createdAt)) || !z.uuid().safeParse(id).success) return null;
   return { createdAt, id };
 }
 

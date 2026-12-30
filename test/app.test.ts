@@ -153,6 +153,16 @@ describe('HTTP API', () => {
       const res = await app.inject({ method: 'GET', url: '/v1/leads?limit=500', headers: { authorization: 'Bearer key-acme' } });
       expect(res.statusCode).toBe(400);
     });
+
+    it.each([
+      ['not a cursor at all', 'zzz'],
+      // Decodes to a valid date but an id that isn't a UUID: Postgres would fail to cast it (500).
+      ['a cursor with a non-UUID id', Buffer.from('2026-12-29T17:00:00.000Z|not-a-uuid').toString('base64url')],
+    ])('rejects %s with 400 instead of ignoring it', async (_label, cursor) => {
+      const res = await app.inject({ method: 'GET', url: `/v1/leads?cursor=${cursor}`, headers: { authorization: 'Bearer key-acme' } });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error.code).toBe('invalid_query');
+    });
   });
 });
 
