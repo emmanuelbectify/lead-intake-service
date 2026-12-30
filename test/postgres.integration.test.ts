@@ -54,9 +54,33 @@ beforeAll(async () => {
   repo = new PostgresLeadRepository(appPool);
 }, 120_000);
 
+/**
+ * pool.end() resolves before its connections have finished closing. Stopping the server then
+ * kills them mid-close (57P01), which Vitest reports as unhandled errors. Wait until Postgres
+ * itself says they are gone.
+ */
+async function waitForConnectionsToClose(timeoutMs = 10_000) {
+  const client = new pg.Client({ host: 'localhost', port: PORT, user: 'postgres', password: 'postgres', database: 'postgres' });
+  await client.connect();
+  try {
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const { rows } = await client.query<{ open: number }>(
+        "SELECT count(*)::int AS open FROM pg_stat_activity WHERE datname = 'leads_test'",
+      );
+      if (rows[0]?.open === 0) return;
+      if (Date.now() > deadline) throw new Error(`${rows[0]?.open} connections to leads_test still open`);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  } finally {
+    await client.end();
+  }
+}
+
 afterAll(async () => {
   await appPool?.end();
   await admin?.end();
+  await waitForConnectionsToClose();
   await server.stop();
   rmSync(dataDir, { recursive: true, force: true });
 }, 60_000);
