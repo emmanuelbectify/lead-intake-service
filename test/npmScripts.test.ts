@@ -16,6 +16,7 @@ const envScripts = [
   { name: 'seed', file: 'scripts/seed.ts' },
   { name: 'simulate', file: 'scripts/simulate-call.ts' },
   { name: 'receiver', file: 'scripts/webhook-receiver.ts' },
+  { name: 'db:migrate', file: 'scripts/migrate.ts' },
 ];
 
 /** Runs an npm script's command once (without watch) against a probe file instead of its real file. */

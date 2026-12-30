@@ -84,7 +84,7 @@ docs/decisions.md               Architecture decisions and trade-offs
 
 ## Run it
 
-**Requirements:** Node.js 22.9+ (`npm run dev`, `seed`, `simulate` and `receiver` read `.env` with `--env-file-if-exists`). Docker is optional.
+**Requirements:** Node.js 22.9+ (`npm run dev`, `seed`, `simulate`, `receiver` and `db:migrate` read `.env` with `--env-file-if-exists`). Docker is optional.
 
 ```bash
 npm install && npm --prefix web install
@@ -198,7 +198,7 @@ Sent to the tenant's URL when a new lead scores **hot**, once per lead, signed w
 ## Tests
 
 ```bash
-npm test           # backend: 75 tests (unit, API, real-Postgres integration)
+npm test           # backend: 77 tests (unit, API, real-Postgres integration)
 npm run test:web   # dashboard: 8 tests
 npm run check      # lint + type check + all tests (same as CI)
 ```

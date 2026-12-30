@@ -16,7 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm test && npm run test:web",
-    "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "simulate": "tsx --env-file-if-exists=.env scripts/simulate-call.ts",
     "receiver": "tsx --env-file-if-exists=.env scripts/webhook-receiver.ts",
     "build:web": "npm --prefix web run build",
