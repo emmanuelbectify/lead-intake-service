@@ -149,7 +149,7 @@ Responses: `202` accepted · `400` invalid JSON or payload · `401` invalid sign
 | `GET /v1/me` | Which tenant this key belongs to |
 | `GET /v1/leads?limit=25&cursor=…&tier=hot&status=new` | The tenant's leads, newest first, keyset pagination, optional filters |
 | `GET /v1/leads/:id` | One lead; `404` if it doesn't exist **or belongs to another tenant** |
-| `PATCH /v1/leads/:id` | Change `status`, set or clear `callbackAt`, add a `note` |
+| `PATCH /v1/leads/:id` | Change `status`, schedule a callback (`callbackAt`), add a `note` |
 | `GET /v1/stats` | Totals by tier and status, plus the next 5 callbacks |
 
 A lead looks like this:
@@ -164,8 +164,10 @@ A lead looks like this:
   "extracted": {
     "name": "Maria Lopez",
     "email": "maria.lopez@example.com",
+    "phone": null,
     "intent": "I was in a car accident yesterday and I need a lawyer.",
     "urgency": "high",
+    "budgetMentioned": false,
     "wantsAppointment": true,
     "summary": "Maria Lopez called about: ..."
   },
@@ -186,7 +188,7 @@ Workflow rules for `PATCH`:
 
 - Sending only `callbackAt` schedules a callback (status becomes `callback_scheduled`).
 - A callback must be in the future, otherwise `422 lead_rule_violation`.
-- Moving to any other status clears the callback.
+- Moving to any other status clears the callback. To cancel a scheduled callback, change the status; `callbackAt: null` alone on a scheduled lead returns `422`.
 - Notes are append-only. Unknown fields or an empty body return `400`.
 
 ### Outgoing webhook: `lead.qualified`
