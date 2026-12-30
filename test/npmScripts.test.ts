@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const root = resolve(import.meta.dirname, '..');
@@ -13,6 +13,7 @@ const scripts: Record<string, string> = JSON.parse(readFileSync(join(root, 'pack
  */
 const envScripts = [
   { name: 'dev', file: 'src/server.ts' },
+  { name: 'start', file: 'dist/server.js' },
   { name: 'seed', file: 'scripts/seed.ts' },
   { name: 'simulate', file: 'scripts/simulate-call.ts' },
   { name: 'receiver', file: 'scripts/webhook-receiver.ts' },
@@ -23,7 +24,8 @@ const envScripts = [
 function runWithProbe(name: string, file: string, cwd: string): string {
   const command = scripts[name];
   if (!command?.includes(file)) throw new Error(`Script "${name}" does not run ${file}`);
-  const probe = join(cwd, 'probe.ts');
+  // Same extension as the real file: `start` runs plain node on compiled JavaScript.
+  const probe = join(cwd, `probe${extname(file)}`);
   writeFileSync(probe, 'console.log(process.env.NPM_SCRIPT_PROBE ?? "unset");');
   const env = { ...process.env };
   delete env.NPM_SCRIPT_PROBE;

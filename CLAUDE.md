@@ -95,7 +95,7 @@ These are the core guarantees of the project. Any change that weakens one is a b
 
 ## Current state
 
-- All checks pass: 79 backend tests and 8 dashboard tests, plus lint, type check and both builds.
+- All checks pass: 81 backend tests and 8 dashboard tests, plus lint, type check and both builds.
 - Verified end to end locally: seed → dashboard → callbacks and notes → signed outgoing webhooks → tenant isolation.
 - GitHub Actions passes all three jobs (backend, dashboard, Docker image build) on `main`.
 - `test/npmScripts.test.ts` guards that the npm scripts read `.env`; `test/setup.test.ts` covers `npm run setup`.
