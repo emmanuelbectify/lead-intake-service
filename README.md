@@ -198,7 +198,7 @@ Sent to the tenant's URL when a new lead scores **hot**, once per lead, signed w
 ## Tests
 
 ```bash
-npm test           # backend: 81 tests (unit, API, real-Postgres integration)
+npm test           # backend: 87 tests (unit, API, real-Postgres integration)
 npm run test:web   # dashboard: 8 tests
 npm run check      # lint + type check + all tests (same as CI)
 ```
