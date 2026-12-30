@@ -65,8 +65,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   app.setErrorHandler((error: Error & { statusCode?: number; code?: string }, request, reply) => {
     const status = error.statusCode ?? 500;
-    if (status >= 500) request.log.error({ err: error }, 'Unhandled error');
-    return sendError(reply, status, error.code ?? 'internal_error', status >= 500 ? 'Internal server error' : error.message);
+    if (status >= 500) {
+      // Log the details, but never send them: codes like ECONNREFUSED or 22P02 describe our internals.
+      request.log.error({ err: error }, 'Unhandled error');
+      return sendError(reply, status, 'internal_error', 'Internal server error');
+    }
+    return sendError(reply, status, error.code ?? 'request_error', error.message);
   });
 
   app.get('/healthz', async () => ({ status: 'ok' }));

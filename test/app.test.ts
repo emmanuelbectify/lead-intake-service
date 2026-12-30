@@ -271,3 +271,24 @@ describe('outgoing notifications from the pipeline', () => {
     expect(notifier.leadCreated).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('server errors', () => {
+  it('never exposes internal error codes or messages on a 500', async () => {
+    const repository = new InMemoryLeadRepository();
+    // A database driver error carries its own code (e.g. ECONNREFUSED, 22P02): an internal detail.
+    vi.spyOn(repository, 'stats').mockRejectedValue(Object.assign(new Error('connect ECONNREFUSED 10.0.0.5:5432'), { code: 'ECONNREFUSED' }));
+    const app = buildApp({
+      webhookSecret: SECRET,
+      auth: TenantAuthenticator.fromConfig('acme-law:key-acme'),
+      repository,
+      queue: new InMemoryQueue(async () => {}),
+      logLevel: 'silent',
+    });
+
+    const res = await app.inject({ method: 'GET', url: '/v1/stats', headers: { authorization: 'Bearer key-acme' } });
+    await app.close();
+
+    expect(res.statusCode).toBe(500);
+    expect(res.json()).toEqual({ error: { code: 'internal_error', message: 'Internal server error' } });
+  });
+});
