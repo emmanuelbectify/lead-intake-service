@@ -6,6 +6,8 @@ const PHONE = /(\+?\d[\d\s().-]{8,}\d)/;
 // Lead-in phrases are case-insensitive; the name itself must be capitalized.
 const NAME = /\b(?:[Mm]y name is|[Tt]his is|I am|I'm)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/;
 
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const HIGH_URGENCY = ['urgent', 'emergency', 'asap', 'as soon as possible', 'today', 'right away'];
 const MEDIUM_URGENCY = ['this week', 'soon', 'next few days', 'tomorrow'];
 const APPOINTMENT = ['appointment', 'consultation', 'schedule', 'book', 'meet with', 'call back'];
@@ -22,7 +24,9 @@ export class RuleBasedExtractor implements LeadExtractor {
       .map((t) => t.text)
       .join(' ');
     const lower = callerText.toLowerCase();
-    const has = (words: string[]) => words.some((w) => lower.includes(w));
+    // A signal must start a word ("booking" counts, "Facebook" doesn't). Symbols like "$" match anywhere.
+    const has = (words: string[]) =>
+      words.some((w) => (/^\w/.test(w) ? new RegExp(`\\b${escapeRegExp(w)}`).test(lower) : lower.includes(w)));
 
     const name = callerText.match(NAME)?.[1] ?? null;
     const email = callerText.match(EMAIL)?.[0]?.toLowerCase() ?? null;

@@ -16,6 +16,20 @@ describe('RuleBasedExtractor', () => {
     expect(lead.intent).toContain('car accident');
   });
 
+  it('matches signal words only at the start of a word', async () => {
+    const extract = (text: string) => new RuleBasedExtractor().extract([{ speaker: 'caller', text, startMs: 0 }]);
+
+    // "book" inside Facebook or notebook is not a request for an appointment.
+    const noSignals = await extract('I saw your ad on Facebook while writing in my notebook.');
+    expect(noSignals.wantsAppointment).toBe(false);
+    expect(noSignals.urgency).toBe('low');
+
+    // Other forms of the same word still count.
+    const signals = await extract('I would like to make a booking, it is urgently needed.');
+    expect(signals.wantsAppointment).toBe(true);
+    expect(signals.urgency).toBe('high');
+  });
+
   it('ignores what the agent says when extracting caller details', async () => {
     const lead = await new RuleBasedExtractor().extract([
       { speaker: 'agent', text: 'This is Sam from support, email me at sam@company.com', startMs: 0 },
