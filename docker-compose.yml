@@ -1,0 +1,30 @@
+# Local stack: Postgres + the service, with the schema and RLS applied on first start.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: leads
+    ports: ["5432:5432"]
+    volumes:
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 15
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["3000:3000"]
+    environment:
+      PORT: 3000
+      WEBHOOK_SECRET: replace-with-a-long-random-string
+      TENANT_API_KEYS: acme-law:dev-key-acme,brightside-realty:dev-key-brightside
+      STORAGE: postgres
+      # The app connects as the least-privilege role created by the migration.
+      DATABASE_URL: postgres://app_user:app_user@db:5432/leads
+      EXTRACTOR: rules
